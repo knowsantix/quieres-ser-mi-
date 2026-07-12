@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Especial ❤️</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+    <div id="start-card">
+        <div class="emoji-header">💌✨</div>
+        <h1>Tengo un juego para ti...</h1>
+        <p>Preparé un pequeño cuestionario sobre nosotros para recordar algunos momentos. ¿Te animas a responderlo?</p>
+        <div>
+            <button onclick="startQuiz()">¡Sí, vamos de una! 💖</button>
+        </div>
+    </div>
+
+    <div id="quiz-card" style="display: none;">
+        <div class="progress-container">
+            <div id="progress"></div>
+        </div>
+        <div class="emoji-header">❓✨</div>
+        <h1 id="question-title">Pregunta</h1>
+        <p id="question-text">Texto de la pregunta...</p>
+        
+        <div class="input-container">
+            <input type="text" id="user-answer" placeholder="Escribe tu respuesta aquí..." autocomplete="off">
+        </div>
+        
+        <div>
+            <button id="next-btn" onclick="nextQuestion()">Siguiente ➡️</button>
+        </div>
+    </div>
+
+    <div id="end-card" style="display: none;">
+        <div class="emoji-header">🎉💑💝</div>
+        <h1>¡Sabiiaaa! 🥰</h1>
+        <p>Me haces la persona más feliz del mundo mundial. ¡Te amo muchoooopro! Prometo cuidarte, hacerte reír siempre y quererte un montón. ¡Empieza nuestra historia oficial! 🚀✨</p>
+    </div>
+
+    <script>
+        const questions = [
+            "¿Qué pensaste de mí la primerísima vez que me viste?",
+            "Si tuviéramos que elegir 'nuestra canción', ¿cuál sería?",
+            "¿Cuál ha sido nuestra mejor cita o momento juntos hasta ahora?",
+            "¿Quién tarda más en responder los mensajes cuando nos texteamos?",
+            "¿Qué es lo que más te hace reír de mí?",
+            "Si nos ganamos un viaje juntos mañana mismo, ¿a dónde iríamos?",
+            "¿Cuál es tu comida favorita para que compartamos en plan arrunche?",
+            "¿Qué nivel de 'ganas de verme' tienes cuando pasamos días sin hablarnos en persona?",
+            "¿Cuánto crees que nos conocemos ya del 1 al 100%?",
+            "¿Quieres ser mi novia? 🌹"
+        ];
+
+        let currentQuestionIndex = 0;
+        let respuestasGuardadas = {};
+
+        function startQuiz() {
+            document.getElementById('start-card').style.display = 'none';
+            document.getElementById('quiz-card').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                document.getElementById('quiz-card').style.display = 'none';
+                document.getElementById('end-card').style.display = 'block';
+                
+                // Envía el formulario automáticamente al terminar todas las preguntas
+                enviarRespuestasACorreo();
+                return;
+            }
+
+            document.getElementById('question-title').innerText = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+            document.getElementById('question-text').innerText = questions[currentQuestionIndex];
+
+            document.getElementById('user-answer').value = '';
+            document.getElementById('user-answer').focus();
+
+            const progressPercent = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = `${progressPercent}%`;
+        }
+
+        function nextQuestion() {
+            const answer = document.getElementById('user-answer').value.trim();
+            
+            if (answer === "") {
+                alert("¡Escribe algo antes de continuar! 😉");
+                return;
+            }
+
+            // Guarda la respuesta con el formato de la pregunta
+            respuestasGuardadas[`Pregunta ${currentQuestionIndex + 1} - ${questions[currentQuestionIndex]}`] = answer;
+
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        function enviarRespuestasACorreo() {
+            const tuCorreo = "djimenez.llk@gmail.com"; 
+            
+            fetch(`https://formsubmit.co/ajax/${tuCorreo}`, {
+                method: "POST",
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(respuestasGuardadas)
+            })
+            .then(response => response.json())
+            .then(data => console.log("¡Respuestas enviadas correctamente!", data))
+            .catch(error => console.error("Error al enviar el correo:", error));
+        }
+
+        document.getElementById('user-answer').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                nextQuestion();
+            }
+        });
+
+        // Generador de lluvia mixta (Tulipanes y Bigotes)
+        setInterval(() => {
+            const elemento = document.createElement('div');
+            
+            if (Math.random() > 0.5) {
+                elemento.classList.add('tulipan-falling');
+                const size = Math.random() * 25 + 25; 
+                elemento.style.width = size + 'px';
+                elemento.style.height = (size * 1.8) + 'px'; 
+            } else {
+                elemento.classList.add('bigote-falling');
+                const size = Math.random() * 30 + 30; 
+                elemento.style.width = size + 'px';
+                elemento.style.height = (size * 0.6) + 'px'; 
+            }
+            
+            elemento.style.left = Math.random() * 100 + 'vw';
+            elemento.style.animationDuration = Math.random() * 4 + 4 + 's';
+            
+            document.body.appendChild(elemento);
+            
+            setTimeout(() => {
+                elemento.remove();
+            }, 8000);
+        }, 400);
+    </script>
+</body>
+</html>
